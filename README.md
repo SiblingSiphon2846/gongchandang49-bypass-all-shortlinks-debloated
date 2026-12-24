@@ -46,16 +46,6 @@ Then, you will get a brand new `Bypass_All_Shortlinks.user.js` file that you can
 - Added versioning logic (`-patch{version}` suffix), not present in Amm0ni4's repo.
 - Removed all rants, complaints, and shameless donation begging messages added by BP.
 
-## How to patch the original script yourself
-Paste the content of the files [include_rules.txt](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/src/branch/main/include_rules.txt) and [match_rules.txt](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/src/branch/main/match_rules.txt) in the ViolentMonkey settings for the [original script](https://greasyfork.org/scripts/431691), like this:
-
-<img src="https://i.imgur.com/qiJekvg.jpeg" height="500">
-
-This would not include the extra bypasses into the original script. But at least this makes it run only on the necessary sites, instead of running on every site.
-
-Original script by *Bloggerpemula*: [Bypass All Shortlinks | GreasyFork](https://greasyfork.org/scripts/431691) / [OpenUserJS](https://openuserjs.org/scripts/Bloggerpemula/Bypass_All_Shortlinks_Manual_Captcha)
-
-
 ## Credits
 This script contains code I took, or redirects to free services from other developers for certain bypasses.
 Thanks to:

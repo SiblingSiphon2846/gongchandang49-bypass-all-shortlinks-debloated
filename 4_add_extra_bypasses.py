@@ -23,14 +23,11 @@ def generate_metadata_file(input_file, output_file):
         print("Could not find metadata in the input file.")
 
 
-# Function to read and modify .js files
 def process_js_files(folder_path, target_file):
 
-    # Read the content of the target file
     with open(target_file, 'r', encoding='utf-8') as f:
         target_file_lines = f.readlines()
 
-    # Initialize lists to store lines to be added
     grant_lines = []
     match_lines = []
     include_lines = []
@@ -38,59 +35,90 @@ def process_js_files(folder_path, target_file):
     resource_lines = []
     after_user_script_lines = []
 
-    # Traverse through the files in the folder
     for filename in sorted(os.listdir(folder_path)):
         if filename.endswith(".js"):
             with open(os.path.join(folder_path, filename), 'r', encoding='utf-8') as f:
                 lines = f.readlines()
 
-                # Find lines with "@match" or "@include" or "@require" or "@grant". Add them if they are not already in the target file.
                 for line in lines:
                     if "@match" in line or "@include" in line or "@resource" in line or "@require" in line or "@grant" in line:
-                        if line not in target_file_lines:
-                            if line.startswith("// @grant"):
-                                grant_lines.append(line)
-                            elif line.startswith("// @match"):
-                                match_lines.append(line)
-                            elif line.startswith("// @include"):
-                                include_lines.append(line)
-                            elif line.startswith("// @require"):
-                                require_lines.append(line)
-                            elif line.startswith("// @resource"):
-                                require_lines.append(line)
+                        if line.startswith("// @grant"):
+                            grant_lines.append(line)
+                        elif line.startswith("// @match"):
+                            match_lines.append(line)
+                        elif line.startswith("// @include"):
+                            include_lines.append(line)
+                        elif line.startswith("// @require"):
+                            require_lines.append(line)
+                        elif line.startswith("// @resource"):
+                            require_lines.append(line)
 
-                # Find lines after "// ==/UserScript=="
-                after_user_script = False
-                for line in lines:
-                    if after_user_script:
-                        after_user_script_lines.append(line)
-                    elif "// ==/UserScript==" in line:
-                        after_user_script = True
+# No need for this anymore. Since this is now a hardfork, extra bypasses will be added manually. Kept for reference.
+#
+#                after_user_script = False
+#                for line in lines:
+#                    if after_user_script:
+#                        after_user_script_lines.append(line)
+#                    elif "// ==/UserScript==" in line:
+#                        after_user_script = True
+#
+#    with open(target_file, 'r+', encoding='utf-8') as f:
+#        content = f.readlines()
+#        exclude_index = next((i for i, line in enumerate(content) if "@exclude" in line), None)
+#        if exclude_index is not None:
+#            # Add match_lines and require_lines before the first @exclude line
+#            content = content[:exclude_index] + grant_lines + match_lines + include_lines + require_lines + resource_lines  + content[exclude_index:]
+#        # Add lines after "// ==/UserScript=="
+#        content.extend(after_user_script_lines)
+#        f.seek(0)
+#         f.writelines(content)
 
-    # Write gathered information to target_file
-    with open(target_file, 'r+', encoding='utf-8') as f:
-        content = f.readlines()
-        exclude_index = next((i for i, line in enumerate(content) if "@exclude" in line), None)
-        if exclude_index is not None:
-            # Add match_lines and require_lines before the first @exclude line
-            content = content[:exclude_index] + grant_lines + match_lines + include_lines + require_lines + resource_lines  + content[exclude_index:]
-        # Add lines after "// ==/UserScript=="
-        content.extend(after_user_script_lines)
-        f.seek(0)
-        f.writelines(content)
 
+    target_match_lines = []
+    with open(target_file, 'r', encoding='utf-8') as f:
+        for line in f:
+            if "// @match" in line or "// @include" in line:
+                target_match_lines.append(line.strip())
 
-    # Clean match and include lines and add them to supported_sites.txt
-    cleaned_lines = []
-    for line in match_lines:
-        cleaned_line = line.strip().replace("// @match", "").strip()
-        cleaned_lines.append(cleaned_line)
-    for line in include_lines:
-        cleaned_line = line.strip().replace("// @include", "").strip()
-        cleaned_lines.append(cleaned_line)
-    with open("supported_sites.txt", 'a', encoding='utf-8') as f:
-        for line in cleaned_lines:
-            f.write(line + '\n')
+    def strip_rule(line):
+        return line.strip()[len("// @match"):].strip() if line.strip().startswith("// @match") else line.strip()[len("// @include"):].strip()
+
+    metadata_rules = [strip_rule(line) for line in target_match_lines if "recaptcha" not in line]
+    match_rules = [strip_rule(line) for line in target_match_lines if line.strip().startswith("// @match") and "recaptcha" not in line]
+    include_rules = [strip_rule(line) for line in target_match_lines if line.strip().startswith("// @include") and "recaptcha" not in line]
+
+    for line in match_lines + include_lines:
+        rule = line.strip()
+        rule = rule[len("// @match"):].strip() if rule.startswith("// @match") else rule[len("// @include"):].strip()
+        if rule in metadata_rules:
+            if line.strip().startswith("// @match") and rule not in match_rules:
+                match_rules.append(rule)
+            elif line.strip().startswith("// @include") and rule not in include_rules:
+                include_rules.append(rule)
+
+    def write_lines(filename, lines):
+        with open(filename, 'w', encoding='utf-8') as f:
+            for line in lines:
+                f.write(line + '\n')
+
+    write_lines("match_rules.txt", match_rules)
+    write_lines("include_rules.txt", include_rules)
+
+    # Keep supported_sites.txt order for entries still backed by a rule, then append missing rules
+    def clean_match_rule(pattern):
+        return pattern.replace("*://*.", "").replace("/*", "")
+
+    all_rules = match_rules + include_rules
+    supported = []
+    with open("supported_sites.txt", 'r', encoding='utf-8') as f:
+        existing = [line.rstrip("\n") for line in f if line.strip()]
+    for entry in existing:
+        if entry in all_rules or any(entry == clean_match_rule(r) or entry in r for r in all_rules):
+            supported.append(entry)
+    for rule in all_rules:
+        if not any(entry == rule or entry == clean_match_rule(rule) or entry in rule for entry in supported):
+            supported.append(rule)
+    write_lines("supported_sites.txt", supported)
 
 def modify_script_OUJS(file_path, output_file_path):
     try:
@@ -121,9 +149,9 @@ def modify_script_OUJS(file_path, output_file_path):
 
 
 def download_psa_bypass():
-    url = "https://codeberg.org/cyan-n1d3/PSAbypass/raw/branch/main/psa.wf-bypass.js"
+    url = "https://cyan-n1d3.codeberg.page/PSAbypass/psa.wf-bypass.js"
     output_file = "extra_bypasses/psa-wf.user.js"
-    headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36' }
+    headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36' }
     
     try:
         response = requests.get(url, headers=headers)
@@ -143,10 +171,10 @@ def download_psa_bypass():
 
 def main():
     #download_psa_bypass()
-    fixes_folder = "./extra_bypasses"
+    extra = "./extra_bypasses"
     target_file = "Bypass_All_Shortlinks.user.js"
-    process_js_files(fixes_folder, target_file)
-    print("Modification complete.")
+    process_js_files(extra, target_file)
+    print("TXT files generated.")
     generate_metadata_file("Bypass_All_Shortlinks.user.js", "Bypass_All_Shortlinks.meta.js")
     modify_script_OUJS("Bypass_All_Shortlinks.user.js", "share/BASD-OUJS.user.js")
 
