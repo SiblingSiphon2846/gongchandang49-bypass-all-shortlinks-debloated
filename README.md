@@ -2,37 +2,42 @@
 ## Save time with automation or bypasses for many link shorteners.
 
 A fork of *Bypass All Shortlinks* (originally by *bloggerpemula*), with some additional bypasses and fixes.
+[[Supported shorteners](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/src/branch/main/supported_sites.txt)] [[Changelog](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/commits/branch/main/Bypass_All_Shortlinks.user.js)]
 
-([supported shorteners](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/src/branch/main/supported_sites.txt)) ([changelog](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/commits/branch/main/Bypass_All_Shortlinks.user.js))
+## ➡️ Install from [Codeberg](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/raw/branch/main/Bypass_All_Shortlinks.user.js).
 
-## Install from [Codeberg](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/raw/branch/main/Bypass_All_Shortlinks.user.js).
+> **My Github account got banned.** If you installed from Github or OpenUserJS, please **remove it** and reinstall from Codeberg.
 
-> **My Github account was recently banned.** If you installed from Github or OpenUserJS, please remove it and reinstall from Codeberg.
+**Requirements:** Firefox/Brave/Helium + [Violentmonkey](https://violentmonkey.github.io/) + [uBlock Origin](https://ublockorigin.com)
 
-**Requirements:** Firefox/Brave + [Violentmonkey](https://violentmonkey.github.io/) + [uBlock Origin](https://ublockorigin.com)
-
-*Note for Chrome, Edge or other Chromium browsers: Userscripts and uBO may not work at all or stop working at any time. Only Brave will work because it supports MV2. Disable Brave Shields adblocker for uBlock Origin to work correctly.*
+WARNING: Only Chromium-based browsers *supporting Manifest V2* will work with BASD. **Firefox is recommended instead.** Chrome/Edge have dropped support. Brave (with Shields off) and Helium work for now.
 
 ## Help make this better
-You can help by:
+
+> [!TIP]
+> **Spread the word!** Many people don't know about this tool. Tell your friends, post it on forums... `r/Piracy` would be a nice headstart.
+
+You can also help by:
 - Reporting issues on the [issues](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated/issues) tab. **Post examples with the source link shortener and link source website.** All types of links and destinations are allowed.
 - Editing/Adding fixes on the issues tab.
 - Suggesting to merge other scripts / extra bypasses into this one.
 - If while using [uBlock Origin (recommended adblocker)](https://ublockorigin.com), a link shortener is showing ads or detecting you have adblock, report it [here](https://github.com/uBlockOrigin/uAssets/discussions/27472).
 
 ## How this repo works / How to add new patches
-You need to execute these python scripts in order:
-- 1_download_untouched.py   -   Most fixes and new shortlinks should be added here.
-- 2_generate_includes.py    -   Don't touch, this generates the txt match rules.
-- 3_patch.py                -   This does most of the debloating (donation begging, etc), and also handles versioning logic.
-- 4_add_extra_bypasses.py   -   Merges the scripts from `extra_bypasses` directory into the main script.
 
-Then, you will get a brand new `Bypass_All_Shortlinks.user.js` file that you can copy-paste into Violentmonkey and test your changes.
+> [!NOTE]
+> Recently updated and made easier to use. No more endless python replacement loops that are hard to follow.
+
+To add new bypasses, **edit `Bypass_All_Shortlinks.user.js` directly.** No need to run anything else. Copy-paste it into Violentmonkey and test your changes locally.
+
+**Optional** - Later, run these python scripts in order:
+- 1_update_version.py  -   Updates the version number.
+- 2_generate_meta.py   -   Generates `meta.js` and txt files, and OpenUserJS version.
 
 ## FAQ
 - **How effective is this?** It depends on each website. Sometimes it can bypass completely, sometimes it only accelerates the timers, other times it can only auto-click the buttons for you after waiting for the timers to run out. People who contribute here need to add new specific code for each website after we find the weak points.
 - **Why is this called "debloated" when now it's a bigger script than the original one?** Read "Improvements in this fork" below.
-- **What are *shortlinks*, where do I need this script if at all?** Intermediate CPM pages that users are forced to go through, before getting to the final destination. They often require you to click ads or perform certain actions, so the creator gets paid 1 or 2 cents each time somebody clicks them. This is used often in [piracy websites that offer direct downloads](https://fmhy.net/downloadpiracyguide#video-sites).
+- **What are *shortlinks*, where do I need this script if at all?** Intermediate CPM pages that users are forced to go through, before getting to the final destination. They often require you to click ads or perform certain actions, so the creator gets paid 1 or 2 cents each time somebody clicks them. This is used often in [piracy websites that offer direct downloads](https://fmhy.net/video#download-sites).
 - **How do I use the settings menu this script has?** Some useful features are Fast Timer (speed up countdowns), remove Adblock Detections, and Enable Auto Download (mostly on file storage sites). They are disabled by default because they break some sites.
 - **How regularly can we expect updates?** It purely depends on my spare time. I believe in free work and will never ask for donations of any sort (unlike BP). However, since it is volunteer work, commitment or maintainance is not guaranteed. TLDR: Usually a couple fixes a month, but there could be months with no updates.
 - **Can I copy "your" code and place it on X product?** Absolutely. Code licensing is dumb, and copyright more so. (License is only added to dismiss some annoying banners.) Most of us are here due to piracy, so go ahead and copy whatever you want. No attribution required. (Expect me to do the same.)
@@ -44,6 +49,7 @@ Then, you will get a brand new `Bypass_All_Shortlinks.user.js` file that you can
 - Removed tracking redirects. The script will not redirect to `sl1bas.blogspot.com` which is a site set by BP for tracking / collecting analytics and showing ads.
 - Disabled injection of _"adcopy_response"_.
 - Added versioning logic (`-patch{version}` suffix), not present in Amm0ni4's repo.
+- Removed the endless Python replacements from Amm0ni4's repo, which made it difficult to maintain and update.
 - Removed all rants, complaints, and shameless donation begging messages added by BP.
 
 ## Credits
@@ -57,6 +63,7 @@ Thanks to:
 - [Rust1667](https://greasyfork.org/users/980489-rust1667) for some bypasses.
 - [AdamWr](https://github.com/AdamWr) from AdGuard for the mega-enlace and acortalink.me bypasses.
 - @cyan-n1d3 for the psa.wf bypass.
+- [FMHY](https://fmhy.net/internet-tools#redirect-bypass) for featuring this repo.
 - Every user that has reported issues to this repository.
 
 ## Optional extra tools
